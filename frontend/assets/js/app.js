@@ -454,6 +454,24 @@ function setView(view) {
     view === "all" ? "My tasks" : statuses[view] + " tasks";
   renderTasks();
   closeNavigation();
+
+  if (view !== "all") {
+    document.querySelector(".tasks-section").scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+  }
+  if (view === "all") {
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth",
+    });
+  } else {
+    document.querySelector(".tasks-section").scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+  }
 }
 
 function updateCharacterCounters() {

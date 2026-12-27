@@ -1603,6 +1603,7 @@ footer {
 
   .tasks-section {
     margin-top: 25px;
+    scroll-margin-top: 20px;
   }
 
   .filters {
