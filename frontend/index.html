@@ -269,11 +269,21 @@
                 <label class="visually-hidden" for="focus-duration"
                   >Focus duration</label
                 >
-                <select id="focus-duration" class="form-select">
-                  <option value="15">15 min</option>
-                  <option value="25" selected>25 min</option>
-                  <option value="50">50 min</option>
-                </select>
+                <div class="focus-duration-box">
+                  <input
+                    type="number"
+                    id="focus-duration"
+                    class="form-control"
+                    min="1"
+                    max="180"
+                    step="1"
+                    value="25"
+                    aria-label="Focus duration in minutes"
+                    required
+                  />
+
+                  <span>min</span>
+                </div>
               </div>
               <div class="focus-clock-row">
                 <div>

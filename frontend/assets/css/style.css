@@ -1987,6 +1987,34 @@ footer {
   margin-top: 5px;
 }
 
+.focus-duration-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.focus-duration-box input {
+  width: 100%;
+  height: 40px;
+  padding-right: 38px;
+  font-size: 14px;
+  border-radius: 8px;
+}
+
+.focus-duration-box span {
+  position: absolute;
+  right: 10px;
+  color: #71717a;
+  font-size: 11px;
+  pointer-events: none;
+}
+
+.focus-duration-box input::-webkit-inner-spin-button,
+.focus-duration-box input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
 #task-dialog:not([open]) {
   display: none;
 }

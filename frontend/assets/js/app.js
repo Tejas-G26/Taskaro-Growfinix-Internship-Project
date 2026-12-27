@@ -648,7 +648,9 @@ function loadFocus() {
     const saved = JSON.parse(localStorage.getItem(FOCUS_KEY) || "null");
     if (
       !saved ||
-      ![15, 25, 50].includes(saved.duration) ||
+      !Number.isInteger(saved.duration) ||
+      saved.duration < 1 ||
+      saved.duration > 180 ||
       !Number.isFinite(saved.remaining)
     )
       return freshFocus();
