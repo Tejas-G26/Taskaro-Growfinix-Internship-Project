@@ -89,11 +89,13 @@
               aria-expanded="false"
               aria-controls="sidebar"
             >
-              ☰</button
-            ><span class="breadcrumb-label"
-              >Workspace <span>/</span>
-              <strong id="breadcrumb-view">Dashboard</strong></span
-            >
+              <i class="bi bi-list"></i>
+            </button>
+
+            <span class="breadcrumb-label">
+              Workspace <span>/</span>
+              <strong id="breadcrumb-view">Dashboard</strong>
+            </span>
           </div>
           <div class="topbar-right">
             <span id="today-label" class="date-label"></span
@@ -216,15 +218,18 @@
                 </button>
               </div>
               <div class="tools">
-                <label class="search-box"
-                  ><span class="search-symbol" aria-hidden="true">⌕</span
-                  ><input
+                <label class="search-box">
+                  <i class="bi bi-search search-symbol" aria-hidden="true"></i>
+
+                  <input
                     id="search"
                     class="form-control"
                     type="search"
                     placeholder="Search tasks..."
-                    aria-label="Search tasks" /></label
-                ><label class="sort-box"
+                    aria-label="Search tasks"
+                  />
+                </label>
+                <label class="sort-box"
                   ><span class="visually-hidden">Sort tasks</span
                   ><select id="sort" class="form-select">
                     <option value="deadline">Due date</option>
@@ -236,7 +241,9 @@
             </div>
             <div class="task-grid" id="task-grid"></div>
             <div class="empty-state" id="empty-state" hidden>
-              <span aria-hidden="true">✓</span>
+              <span aria-hidden="true">
+                <i class="bi bi-folder2-open"></i
+              ></span>
               <h3>No tasks found</h3>
               <p>Try changing your filters or create a new task.</p>
               <button
@@ -255,83 +262,122 @@
     <dialog id="task-dialog" class="task-dialog" aria-labelledby="dialog-title">
       <form id="task-form">
         <div class="dialog-header">
-          <div>
-            <h2 id="dialog-title">Create a task</h2>
-            <p class="muted">Add the details to organize your work.</p>
+          <div class="dialog-heading">
+            <div class="dialog-icon">
+              <i class="bi bi-plus-lg"></i>
+            </div>
+
+            <div class="dialog-heading-text">
+              <h2 id="dialog-title">Create a task</h2>
+              <p class="muted">Plan your work and stay on top of deadlines.</p>
+            </div>
           </div>
+
           <button
             type="button"
             class="icon-button"
             id="close-dialog"
             aria-label="Close"
           >
-            ×
+            <i class="bi bi-x-lg"></i>
           </button>
         </div>
+
+        <!-- Modal Body -->
         <div class="dialog-body">
           <input type="hidden" id="task-id" />
-          <label for="task-title" class="form-label"
-            >Task title <span class="required">*</span></label
-          ><input
+
+          <!-- Task Title -->
+          <div class="field-heading">
+            <label for="task-title" class="form-label">
+              Task title <span class="required">*</span>
+            </label>
+
+            <span class="char-counter" id="title-counter"> 0/100 </span>
+          </div>
+
+          <input
+            type="text"
             id="task-title"
             class="form-control"
-            required
             maxlength="100"
-            placeholder="e.g. Complete DBMS assignment"
+            placeholder="Enter task title"
+            required
           />
-          <label for="task-description" class="form-label">Description</label
-          ><textarea
+
+          <!-- Task Description -->
+          <div class="field-heading">
+            <label for="task-description" class="form-label">
+              Description
+            </label>
+
+            <span class="char-counter" id="description-counter"> 0/500 </span>
+          </div>
+
+          <textarea
             id="task-description"
             class="form-control"
-            rows="3"
             maxlength="500"
-            placeholder="What do you need to do?"
+            rows="3"
+            placeholder="Add details about your task..."
           ></textarea>
+
           <div class="form-grid">
             <div>
-              <label for="task-category" class="form-label">Category</label
-              ><select id="task-category" class="form-select">
+              <label for="task-category" class="form-label"> Category </label>
+
+              <select id="task-category" class="form-select">
                 <option>Academic</option>
                 <option>Project</option>
                 <option>Study</option>
                 <option>Personal</option>
               </select>
             </div>
+
             <div>
-              <label for="task-deadline" class="form-label"
-                >Deadline <span class="required">*</span></label
-              ><input
+              <label for="task-deadline" class="form-label">
+                Due date <span class="required">*</span>
+              </label>
+
+              <input
+                type="date"
                 id="task-deadline"
                 class="form-control"
-                type="date"
                 required
               />
             </div>
-          </div>
-          <div class="form-grid">
+
             <div>
-              <label for="task-priority" class="form-label">Priority</label
-              ><select id="task-priority" class="form-select">
+              <label for="task-priority" class="form-label"> Priority </label>
+
+              <select id="task-priority" class="form-select">
                 <option>Medium</option>
                 <option>High</option>
                 <option>Low</option>
               </select>
             </div>
+
             <div>
-              <label for="task-status" class="form-label">Status</label
-              ><select id="task-status" class="form-select">
+              <label for="task-status" class="form-label"> Status </label>
+
+              <select id="task-status" class="form-select">
                 <option value="pending">Pending</option>
                 <option value="in-progress">In progress</option>
                 <option value="completed">Completed</option>
               </select>
             </div>
           </div>
+
           <p class="form-error" id="form-error" role="alert" hidden></p>
         </div>
+
+        <!-- Modal Footer -->
         <div class="dialog-footer">
           <button type="button" class="btn secondary-button" id="cancel-dialog">
-            Cancel</button
-          ><button
+            Cancel
+          </button>
+
+          <button
             type="submit"
             class="btn btn-primary primary-button"
             id="submit-task"
@@ -370,11 +416,11 @@
     <template id="task-template">
       <article class="task-card">
         <div class="task-card-top">
-          <span class="category-chip"></span
-          ><span class="priority-chip"
-            ><span class="priority-dot"></span
-            ><span class="priority-text"></span
-          ></span>
+          <span class="category-chip"></span>
+          <span class="priority-chip">
+            <i class="priority-icon" aria-hidden="true"></i>
+            <span class="priority-text"></span>
+          </span>
         </div>
         <h3 class="task-title"></h3>
         <p class="task-description"></p>

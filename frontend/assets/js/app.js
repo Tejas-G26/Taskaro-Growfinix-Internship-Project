@@ -177,13 +177,31 @@ function renderCard(task) {
   card.querySelector(".task-description").textContent =
     task.description || "No description added.";
   const deadline = card.querySelector(".task-deadline");
+
   const overdue = !completed && task.deadline < localDate();
-  deadline.textContent =
-    (overdue ? "Overdue · " : "Due · ") + formatDate(task.deadline);
+
+  const calendarIcon = document.createElement("i");
+  calendarIcon.className = "bi bi-calendar-event";
+  calendarIcon.setAttribute("aria-hidden", "true");
+
+  const dateText = document.createElement("span");
+  dateText.textContent = overdue
+    ? `Overdue · ${formatDate(task.deadline)}`
+    : formatDate(task.deadline);
+
+  deadline.replaceChildren(calendarIcon, dateText);
   deadline.classList.toggle("overdue", overdue);
   const status = card.querySelector(".status-chip");
   status.dataset.status = task.status;
   status.textContent = statuses[task.status];
+  const priorityIcons = {
+    High: "bi-chevron-double-up",
+    Medium: "bi-dash-lg",
+    Low: "bi-chevron-double-down",
+  };
+
+  card.querySelector(".priority-icon").className =
+    `bi ${priorityIcons[task.priority] || "bi-dash-lg"} priority-icon`;
   const toggle = card.querySelector(".task-toggle");
   toggle.setAttribute("aria-pressed", completed);
   toggle.setAttribute(
@@ -280,6 +298,30 @@ function setView(view) {
   renderTasks();
   closeNavigation();
 }
+
+function updateCharacterCounters() {
+  const fields = [
+    ["#task-title", "#title-counter"],
+    ["#task-description", "#description-counter"],
+  ];
+
+  fields.forEach(([fieldId, counterId]) => {
+    const field = $(fieldId);
+    const counter = $(counterId);
+
+    counter.textContent = `${field.value.length}/${field.maxLength}`;
+
+    counter.classList.toggle(
+      "limit-reached",
+      field.value.length >= field.maxLength,
+    );
+  });
+}
+
+$("#task-title").addEventListener("input", updateCharacterCounters);
+
+$("#task-description").addEventListener("input", updateCharacterCounters);
+
 function openTaskForm(task = null) {
   form.reset();
   $("#form-error").hidden = true;
@@ -292,6 +334,7 @@ function openTaskForm(task = null) {
   $("#task-deadline").value = task?.deadline || localDate(1);
   $("#task-priority").value = task?.priority || "Medium";
   $("#task-status").value = task?.status || "pending";
+  updateCharacterCounters();
   taskDialog.showModal();
   $("#task-title").focus();
 }
