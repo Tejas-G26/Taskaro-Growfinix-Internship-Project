@@ -227,13 +227,31 @@ function renderTasks() {
         .includes(query),
   );
   visible.sort((a, b) => {
-    if (sort === "newest") return b.createdAt - a.createdAt;
-    if (sort === "priority")
-      return (
-        priorityOrder[a.priority] - priorityOrder[b.priority] ||
-        a.deadline.localeCompare(b.deadline)
-      );
-    return a.deadline.localeCompare(b.deadline);
+    // Keep completed tasks at the bottom
+    if (activeView === "all") {
+      const aCompleted = a.status === "completed" ? 1 : 0;
+      const bCompleted = b.status === "completed" ? 1 : 0;
+
+      if (aCompleted !== bCompleted) {
+        return aCompleted - bCompleted;
+      }
+    }
+
+    // Sort by newest
+    if (sort === "newest") {
+      return b.createdAt - a.createdAt;
+    }
+
+    // Sort by deadline
+    if (sort === "deadline") {
+      return a.deadline.localeCompare(b.deadline);
+    }
+
+    // Sort by priority, then deadline
+    return (
+      priorityOrder[a.priority] - priorityOrder[b.priority] ||
+      a.deadline.localeCompare(b.deadline)
+    );
   });
   const grid = $("#task-grid");
   grid.replaceChildren(...visible.map(renderCard));

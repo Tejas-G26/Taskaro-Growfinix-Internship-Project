@@ -37,16 +37,23 @@
             data-view="all"
             aria-current="page"
           >
-            <span class="nav-icon" aria-hidden="true">▦</span> Dashboard
+            <i class="bi bi-grid nav-icon"></i>
+            Dashboard
           </button>
+
           <button class="nav-item" type="button" data-view="pending">
-            <span class="nav-icon" aria-hidden="true">◷</span> Pending
+            <i class="bi bi-clock nav-icon"></i>
+            Pending
           </button>
+
           <button class="nav-item" type="button" data-view="in-progress">
-            <span class="nav-icon" aria-hidden="true">◐</span> In progress
+            <i class="bi bi-hourglass-split nav-icon"></i>
+            In progress
           </button>
+
           <button class="nav-item" type="button" data-view="completed">
-            <span class="nav-icon" aria-hidden="true">✓</span> Completed
+            <i class="bi bi-check-circle nav-icon"></i>
+            Completed
           </button>
         </nav>
         <section class="sidebar-progress" aria-label="Task completion">
@@ -114,21 +121,27 @@
             <article class="stat-card">
               <div class="stat-top">
                 <span>Total tasks</span
-                ><span class="stat-icon" aria-hidden="true">▤</span>
+                ><span class="stat-icon" aria-hidden="true">
+                  <i class="bi bi-clipboard-data"></i
+                ></span>
               </div>
               <strong id="total-count">0</strong><small>All your tasks</small>
             </article>
             <article class="stat-card">
               <div class="stat-top">
                 <span>Pending</span
-                ><span class="stat-icon amber" aria-hidden="true">◷</span>
+                ><span class="stat-icon amber" aria-hidden="true"
+                  ><i class="bi bi-clock nav-icon"></i
+                ></span>
               </div>
               <strong id="pending-count">0</strong><small>Ready to start</small>
             </article>
             <article class="stat-card">
               <div class="stat-top">
                 <span>In progress</span
-                ><span class="stat-icon blue" aria-hidden="true">◐</span>
+                ><span class="stat-icon blue" aria-hidden="true"
+                  ><i class="bi bi-hourglass-split nav-icon"></i
+                ></span>
               </div>
               <strong id="progress-count">0</strong
               ><small>Currently working on</small>
@@ -136,7 +149,9 @@
             <article class="stat-card">
               <div class="stat-top">
                 <span>Completed</span
-                ><span class="stat-icon green" aria-hidden="true">✓</span>
+                ><span class="stat-icon green" aria-hidden="true"
+                  ><i class="bi bi-check-circle nav-icon"></i
+                ></span>
               </div>
               <strong id="completed-count">0</strong
               ><small>Successfully finished</small>
