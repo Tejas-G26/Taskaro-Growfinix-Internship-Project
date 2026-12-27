@@ -1,39 +1,51 @@
-# Taskaro
 
-A responsive student task manager that helps students organize academic work, manage deadlines, and track progress.
+# Taskaro — Student Productivity Workspace
+
+Taskaro is a responsive student task management application developed to help students organize academic activities, manage deadlines, track progress, and improve study productivity.
+
+This project is developed as part of the Growfinix Full Stack Development Internship.
 
 ## Features
-- Responsive dashboard and navigation
-- Live task statistics and completion rate
-- Create, edit, delete, complete and reopen tasks
-- Title and deadline validation
-- Categories, priorities, status filters, search and sorting
-- Local browser persistence using localStorage
-- Keyboard-accessible native dialogs and labeled form controls
 
-## Tech stack
-HTML5, CSS3, vanilla JavaScript, Bootstrap 5.3 (CDN). Custom CSS implements the minimal black theme and responsive grid and provides core styling even without the CDN.
+- Responsive dashboard with real-time task statistics.
+- Create, edit, delete, and complete tasks.
+- Task priorities, categories, subjects, and deadlines.
+- Search, filter, and sort tasks.
+- Daily planner for today, upcoming, and overdue tasks.
+- Customizable focus timer with study session tracking.
+- Task checklists and progress tracking.
+- LocalStorage for persistent browser data.
+- Modern and mobile-friendly user interface.
 
-## Run locally
-1. Open the extracted Taskaro folder in VS Code.
-2. Open `frontend/index.html` using the Live Server extension (or serve the frontend with a local HTTP server).
-3. On the first visit, six dated sample tasks are created. You can edit or delete them. Data is stored in the browser and survives refresh on the same origin.
+## Tech Stack
 
-## Structure
-```
-Taskaro/
-└── frontend/
-    ├── index.html
-    └── assets/
-       ├── css/style.css
-       ├── js/app.js
-       └── README.md
-```
+- HTML5
+- CSS3
+- JavaScript
+- Bootstrap 5
+- Bootstrap Icons
+- LocalStorage
 
-## Implementation
-- HTML: semantic navigation, dashboard, task-card template, accessible dialogs.
-- CSS: reusable theme variables, flexible layouts, responsive breakpoints and focus states.
-- JavaScript: state, safe DOM rendering using textContent, form handling, statistics, and local persistence.
+## Screenshots
 
-## Data model
-Each task has an id, title, description, category, deadline (YYYY-MM-DD), priority, status, createdAt and previousStatus (used to reopen a completed task). Status values: pending, in-progress, completed.
+### Dashboard
+
+![Dashboard](docs/screenshots/dashboard.png)
+
+
+### Create Task
+
+![Create Task](docs/screenshots/create-task.png)
+
+### Mobile Interface
+
+![Mobile Interface](docs/screenshots/mobileInterface-1.png)
+![Mobile Interface](docs/screenshots/mobileInterface-2.png)
+
+## Getting Started
+
+Open `frontend/index.html` using the VS Code Live Server extension.
+
+## Author
+
+Tejas Ghule
