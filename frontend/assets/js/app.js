@@ -123,6 +123,13 @@ function loadTasks() {
 }
 let tasks = loadTasks();
 let activeView = "all";
+let activeDateFilter = "";
+const dateFilterLabels = {
+  today: "Due today",
+  upcoming: "Next 7 days",
+  overdue: "Overdue",
+};
+
 let pendingDeleteId = null;
 let toastTimer;
 const taskDialog = $("#task-dialog");
@@ -190,6 +197,68 @@ function persist(message) {
     notify("Changed for this session only — browser storage is unavailable.");
   }
 }
+function getChecklist(task) {
+  return Array.isArray(task.checklist)
+    ? task.checklist.filter(
+        (item) =>
+          item && typeof item.id === "string" && typeof item.text === "string",
+      )
+    : [];
+}
+function matchesDate(task, filter) {
+  if (!filter) return true;
+  if (task.status === "completed") return false;
+  const today = localDate();
+  if (filter === "today") return task.deadline === today;
+  if (filter === "overdue") return task.deadline < today;
+  if (filter === "upcoming")
+    return task.deadline > today && task.deadline <= localDate(7);
+  return true;
+}
+function renderPlanner() {
+  for (const key of Object.keys(dateFilterLabels)) {
+    $(`#${key}-count`).textContent = tasks.filter((task) =>
+      matchesDate(task, key),
+    ).length;
+  }
+  document
+    .querySelectorAll("[data-date-filter]")
+    .forEach((button) =>
+      button.setAttribute(
+        "aria-pressed",
+        button.dataset.dateFilter === activeDateFilter,
+      ),
+    );
+  $("#planner-summary").textContent = activeDateFilter
+    ? dateFilterLabels[activeDateFilter] + " · unfinished tasks"
+    : "Choose a date filter to view tasks.";
+  $("#clear-date-filter").hidden = !activeDateFilter;
+  $("#date-filter-chip").hidden = !activeDateFilter;
+  $("#date-filter-label").textContent =
+    dateFilterLabels[activeDateFilter] || "";
+}
+function renderSubjects() {
+  const subjects = [
+    ...new Set(tasks.map((task) => task.subject).filter(Boolean)),
+  ].sort((a, b) => a.localeCompare(b));
+  const select = $("#subject-filter");
+  const selected = select.value;
+  const all = document.createElement("option");
+  all.value = "";
+  all.textContent = "All subjects";
+  select.replaceChildren(all);
+  $("#subject-suggestions").replaceChildren();
+  for (const subject of subjects) {
+    const option = document.createElement("option");
+    option.value = subject;
+    option.textContent = subject;
+    select.append(option);
+    const suggestion = document.createElement("option");
+    suggestion.value = subject;
+    $("#subject-suggestions").append(suggestion);
+  }
+  select.value = subjects.includes(selected) ? selected : "";
+}
 function renderStats() {
   const counts = { pending: 0, "in-progress": 0, completed: 0 };
   tasks.forEach((task) => counts[task.status]++);
@@ -220,6 +289,42 @@ function renderCard(task) {
   card.querySelector(".task-title").textContent = task.title;
   card.querySelector(".task-description").textContent =
     task.description || "No description added.";
+  const subject = card.querySelector(".task-subject");
+  subject.hidden = !task.subject;
+  subject.querySelector("span").textContent = task.subject || "";
+  const checklist = getChecklist(task);
+  const checklistPanel = card.querySelector(".task-checklist");
+  checklistPanel.hidden = !checklist.length;
+  if (checklist.length) {
+    const updateChecklist = () => {
+      const count = checklist.filter((item) => item.done).length;
+      checklistPanel.querySelector(".checklist-count").textContent =
+        `${count}/${checklist.length}`;
+      checklistPanel.querySelector(".progress-fill").style.width =
+        `${Math.round((count / checklist.length) * 100)}%`;
+    };
+    for (const item of checklist) {
+      const label = document.createElement("label");
+      label.className = "checklist-item";
+      const input = document.createElement("input");
+      input.type = "checkbox";
+      input.checked = !!item.done;
+      const name = document.createElement("span");
+      name.textContent = item.text;
+      input.addEventListener("change", () => {
+        item.done = input.checked;
+        updateChecklist();
+        persist("Checklist updated.");
+      });
+      label.append(input, name);
+      checklistPanel.querySelector(".checklist-items").append(label);
+    }
+    updateChecklist();
+  }
+  const focus = card.querySelector(".task-focus");
+  focus.disabled = completed;
+  focus.setAttribute("aria-label", "Focus on " + task.title);
+  focus.addEventListener("click", () => selectFocusTask(task.id));
   const deadline = card.querySelector(".task-deadline");
 
   const overdue = !completed && task.deadline < localDate();
@@ -283,7 +388,10 @@ function renderTasks() {
   const visible = tasks.filter(
     (task) =>
       (activeView === "all" || task.status === activeView) &&
-      [task.title, task.description, task.category]
+      matchesDate(task, activeDateFilter) &&
+      (!$("#subject-filter").value ||
+        task.subject === $("#subject-filter").value) &&
+      [task.title, task.description, task.category, task.subject || ""]
         .join(" ")
         .toLowerCase()
         .includes(query),
@@ -323,10 +431,15 @@ function renderTasks() {
 }
 function render() {
   renderStats();
+  renderPlanner();
+  renderSubjects();
+  renderFocusOptions();
   renderTasks();
 }
 function setView(view) {
   activeView = view;
+  if (view === "completed") activeDateFilter = "";
+  renderPlanner();
   document.querySelectorAll(".nav-item, .filter").forEach((button) => {
     const selected = button.dataset.view === view;
     button.classList.toggle("active", selected);
@@ -378,6 +491,10 @@ function openTaskForm(task = null) {
   $("#task-deadline").value = task?.deadline || localDate(1);
   $("#task-priority").value = task?.priority || "Medium";
   $("#task-status").value = task?.status || "pending";
+  $("#task-subject").value = task?.subject || "";
+  $("#task-checklist").value = getChecklist(task || {})
+    .map((item) => item.text)
+    .join("\n");
   updateCharacterCounters();
   taskDialog.showModal();
   $("#task-title").focus();
@@ -395,9 +512,37 @@ form.addEventListener("submit", (event) => {
   const id = $("#task-id").value;
   const existing = tasks.find((task) => task.id === id);
   const status = $("#task-status").value;
+  const checklistLines = [
+    ...new Set(
+      $("#task-checklist")
+        .value.split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter(Boolean),
+    ),
+  ];
+  if (
+    checklistLines.length > 10 ||
+    checklistLines.some((line) => line.length > 100)
+  ) {
+    $("#form-error").textContent =
+      "Use up to 10 checklist steps, 100 characters each.";
+    $("#form-error").hidden = false;
+    $("#task-checklist").focus();
+    return;
+  }
+  const previous = getChecklist(existing || {});
   const task = {
     id: existing?.id || makeId(),
     title,
+    subject: $("#task-subject").value.trim(),
+    checklist: checklistLines.map(
+      (text) =>
+        previous.find((item) => item.text === text) || {
+          id: makeId(),
+          text,
+          done: false,
+        },
+    ),
     description: $("#task-description").value.trim(),
     category: $("#task-category").value,
     deadline,
@@ -414,6 +559,8 @@ form.addEventListener("submit", (event) => {
   persist(existing ? "Task updated." : "Task created.");
   taskDialog.close();
   $("#search").value = "";
+  $("#subject-filter").value = "";
+  activeDateFilter = "";
   setView("all");
   render();
   $("#new-task").focus();
@@ -464,11 +611,229 @@ document.addEventListener("keydown", (event) => {
     $("#menu-button").focus();
   }
 });
+// Daily planner and subject filters.
+document.querySelectorAll("[data-date-filter]").forEach((button) =>
+  button.addEventListener("click", () => {
+    const key = button.dataset.dateFilter;
+    activeDateFilter = activeDateFilter === key ? "" : key;
+    $("#search").value = "";
+    $("#subject-filter").value = "";
+    setView("all");
+    $("#tasks-heading").scrollIntoView({ block: "start", behavior: "smooth" });
+  }),
+);
+function clearDateFilter() {
+  activeDateFilter = "";
+  renderPlanner();
+  renderTasks();
+}
+$("#clear-date-filter").addEventListener("click", clearDateFilter);
+$("#remove-date-filter").addEventListener("click", clearDateFilter);
+$("#subject-filter").addEventListener("change", renderTasks);
+
+// Focus sessions persist separately from tasks. The target timestamp avoids clock drift.
+const FOCUS_KEY = "taskaro.focus.v1";
+function freshFocus() {
+  return {
+    duration: 25,
+    taskId: "",
+    remaining: 1500,
+    endAt: null,
+    started: false,
+    history: [],
+  };
+}
+function loadFocus() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(FOCUS_KEY) || "null");
+    if (
+      !saved ||
+      ![15, 25, 50].includes(saved.duration) ||
+      !Number.isFinite(saved.remaining)
+    )
+      return freshFocus();
+    return {
+      ...freshFocus(),
+      ...saved,
+      history: Array.isArray(saved.history) ? saved.history : [],
+    };
+  } catch {
+    return freshFocus();
+  }
+}
+let focusState = loadFocus();
+function saveFocus() {
+  try {
+    localStorage.setItem(FOCUS_KEY, JSON.stringify(focusState));
+  } catch {
+    notify("Focus timer is available for this session only.", "warning");
+  }
+}
+function focusSeconds(now = Date.now()) {
+  return focusState.endAt
+    ? Math.max(0, Math.ceil((focusState.endAt - now) / 1000))
+    : Math.max(0, focusState.remaining);
+}
+function renderFocusOptions() {
+  const select = $("#focus-task");
+  const options = tasks.filter(
+    (task) => task.status !== "completed" || task.id === focusState.taskId,
+  );
+  const independent = document.createElement("option");
+  independent.value = "";
+  independent.textContent = "Independent study";
+  select.replaceChildren(independent);
+  for (const task of options) {
+    const option = document.createElement("option");
+    option.value = task.id;
+    option.textContent = task.title;
+    select.append(option);
+  }
+  if (
+    focusState.taskId &&
+    !options.some((task) => task.id === focusState.taskId)
+  ) {
+    const option = document.createElement("option");
+    option.value = focusState.taskId;
+    option.textContent = "Deleted task (focus session)";
+    select.append(option);
+  }
+  select.value = focusState.taskId;
+  $("#focus-duration").value = String(focusState.duration);
+  renderFocus();
+}
+function renderFocus() {
+  const remaining = focusSeconds();
+  const running = !!focusState.endAt;
+  $("#focus-clock").textContent =
+    String(Math.floor(remaining / 60)).padStart(2, "0") +
+    ":" +
+    String(remaining % 60).padStart(2, "0");
+  $("#focus-state").textContent = running
+    ? "Focusing"
+    : focusState.started
+      ? "Paused"
+      : remaining === 0
+        ? "Session completed"
+        : "Ready to study";
+  const start = $("#focus-start");
+  const icon = document.createElement("i");
+  icon.className = running ? "bi bi-pause-fill" : "bi bi-play-fill";
+  icon.setAttribute("aria-hidden", "true");
+  start.replaceChildren(
+    icon,
+    document.createTextNode(
+      running ? " Pause" : focusState.started ? " Resume" : " Start",
+    ),
+  );
+  $("#focus-duration").disabled = focusState.started;
+  $("#focus-task").disabled = focusState.started;
+  const progress = Math.min(
+    100,
+    Math.max(0, Math.round((1 - remaining / (focusState.duration * 60)) * 100)),
+  );
+  $("#focus-progress").style.width = progress + "%";
+  $(".focus-track").setAttribute("aria-valuenow", progress);
+  const today = focusState.history.filter(
+    (session) => session.date === localDate(),
+  );
+  const minutes = today.reduce(
+    (total, session) => total + (Number(session.minutes) || 0),
+    0,
+  );
+  $("#focus-summary").textContent =
+    `${minutes} min focused today · ${today.length} completed session${today.length === 1 ? "" : "s"}`;
+}
+function tickFocus() {
+  if (focusState.endAt && focusSeconds() === 0) {
+    const finishedAt = new Date(focusState.endAt);
+    const date = [
+      finishedAt.getFullYear(),
+      String(finishedAt.getMonth() + 1).padStart(2, "0"),
+      String(finishedAt.getDate()).padStart(2, "0"),
+    ].join("-");
+    focusState.history.push({
+      date,
+      minutes: focusState.duration,
+      taskId: focusState.taskId,
+    });
+    focusState.endAt = null;
+    focusState.remaining = 0;
+    focusState.started = false;
+    saveFocus();
+    notify(
+      "Your focus session is complete. Time for a short break!",
+      "success",
+      "Well done!",
+    );
+  }
+  renderFocus();
+}
+function selectFocusTask(id) {
+  tickFocus();
+  if (focusState.started && focusState.taskId !== id) {
+    notify(
+      "Finish or reset the current session before selecting another task.",
+      "warning",
+    );
+  } else if (!focusState.started) {
+    focusState.taskId = id;
+    focusState.remaining = focusState.duration * 60;
+    saveFocus();
+    renderFocusOptions();
+  }
+  $("#focus-panel").scrollIntoView({ block: "center", behavior: "smooth" });
+  $("#focus-start").focus();
+}
+$("#focus-start").addEventListener("click", () => {
+  tickFocus();
+  if (focusState.endAt) {
+    focusState.remaining = focusSeconds();
+    focusState.endAt = null;
+  } else {
+    if (!focusState.started || focusState.remaining <= 0)
+      focusState.remaining = focusState.duration * 60;
+    focusState.started = true;
+    focusState.endAt = Date.now() + focusState.remaining * 1000;
+  }
+  saveFocus();
+  renderFocus();
+});
+$("#focus-reset").addEventListener("click", () => {
+  focusState.endAt = null;
+  focusState.started = false;
+  focusState.remaining = focusState.duration * 60;
+  saveFocus();
+  renderFocus();
+});
+$("#focus-duration").addEventListener("change", () => {
+  focusState.duration = Number($("#focus-duration").value);
+  focusState.remaining = focusState.duration * 60;
+  saveFocus();
+  renderFocus();
+});
+$("#focus-task").addEventListener("change", () => {
+  focusState.taskId = $("#focus-task").value;
+  focusState.remaining = focusState.duration * 60;
+  saveFocus();
+  renderFocus();
+});
+setInterval(tickFocus, 1000);
+let lastPlannerDate = localDate();
+setInterval(() => {
+  if (localDate() !== lastPlannerDate) {
+    lastPlannerDate = localDate();
+    renderPlanner();
+    renderTasks();
+  }
+}, 30000);
+
 $("#today-label").textContent = new Date().toLocaleDateString("en-IN", {
   weekday: "long",
   day: "numeric",
   month: "long",
 });
 render();
+tickFocus();
 if (storageError)
   notify("Saved tasks could not be loaded. Showing sample tasks.");

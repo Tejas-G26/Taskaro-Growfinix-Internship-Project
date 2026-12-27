@@ -181,6 +181,148 @@
               </div>
             </div>
           </section>
+          <section class="student-tools" aria-label="Study planning">
+            <article class="student-panel">
+              <div class="student-panel-heading">
+                <div>
+                  <h2>Daily planner</h2>
+                  <p class="muted">Keep track of your upcoming deadlines.</p>
+                </div>
+                <span class="stat-icon"
+                  ><i class="bi bi-calendar-week" aria-hidden="true"></i
+                ></span>
+              </div>
+              <div class="planner-grid">
+                <button
+                  type="button"
+                  class="planner-button"
+                  data-date-filter="today"
+                  aria-pressed="false"
+                >
+                  <span class="planner-label"
+                    ><i class="bi bi-calendar-event" aria-hidden="true"></i>
+                    Today</span
+                  >
+                  <strong id="today-count">0</strong><small>Due today</small>
+                </button>
+                <button
+                  type="button"
+                  class="planner-button"
+                  data-date-filter="upcoming"
+                  aria-pressed="false"
+                >
+                  <span class="planner-label"
+                    ><i class="bi bi-calendar-range" aria-hidden="true"></i>
+                    Upcoming</span
+                  >
+                  <strong id="upcoming-count">0</strong
+                  ><small>Next 7 days</small>
+                </button>
+                <button
+                  type="button"
+                  class="planner-button planner-overdue"
+                  data-date-filter="overdue"
+                  aria-pressed="false"
+                >
+                  <span class="planner-label"
+                    ><i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+                    Overdue</span
+                  >
+                  <strong id="overdue-count">0</strong
+                  ><small>Past deadline</small>
+                </button>
+              </div>
+              <div class="planner-foot">
+                <span class="muted" id="planner-summary"
+                  >Choose a date filter to view tasks.</span
+                ><button
+                  type="button"
+                  id="clear-date-filter"
+                  class="text-button"
+                  hidden
+                >
+                  Clear filter
+                </button>
+              </div>
+            </article>
+            <article
+              class="student-panel focus-panel"
+              id="focus-panel"
+              aria-labelledby="focus-heading"
+            >
+              <div class="student-panel-heading">
+                <div>
+                  <h2 id="focus-heading">Focus timer</h2>
+                  <p class="muted">Make time for focused study.</p>
+                </div>
+                <span class="stat-icon"
+                  ><i class="bi bi-stopwatch" aria-hidden="true"></i
+                ></span>
+              </div>
+              <div class="focus-task-row">
+                <label class="visually-hidden" for="focus-task"
+                  >Task to focus on</label
+                >
+                <select id="focus-task" class="form-select">
+                  <option value="">Independent study</option>
+                </select>
+                <label class="visually-hidden" for="focus-duration"
+                  >Focus duration</label
+                >
+                <select id="focus-duration" class="form-select">
+                  <option value="15">15 min</option>
+                  <option value="25" selected>25 min</option>
+                  <option value="50">50 min</option>
+                </select>
+              </div>
+              <div class="focus-clock-row">
+                <div>
+                  <strong
+                    class="focus-clock"
+                    id="focus-clock"
+                    role="timer"
+                    aria-live="off"
+                    >25:00</strong
+                  >
+                  <p class="muted" id="focus-state">Ready to study</p>
+                </div>
+                <div class="focus-actions">
+                  <button
+                    type="button"
+                    class="btn btn-primary primary-button"
+                    id="focus-start"
+                  >
+                    <i class="bi bi-play-fill" aria-hidden="true"></i>
+                    Start</button
+                  ><button
+                    type="button"
+                    class="icon-button focus-reset"
+                    id="focus-reset"
+                    aria-label="Reset focus timer"
+                    title="Reset focus timer"
+                  >
+                    <i
+                      class="bi bi-arrow-counterclockwise"
+                      aria-hidden="true"
+                    ></i>
+                  </button>
+                </div>
+              </div>
+              <div
+                class="progress-track focus-track"
+                role="progressbar"
+                aria-label="Focus session progress"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow="0"
+              >
+                <div class="progress-fill" id="focus-progress"></div>
+              </div>
+              <p class="focus-summary" id="focus-summary">
+                0 min focused today · 0 sessions
+              </p>
+            </article>
+          </section>
           <section class="tasks-section" aria-labelledby="tasks-heading">
             <div class="section-heading">
               <div>
@@ -233,10 +375,28 @@
                   ><select id="sort" class="form-select">
                     <option value="deadline">Due date</option>
                     <option value="newest">Newest</option>
-                    <option value="priority">Priority</option>
+                    <option value="priority" selected>Priority</option>
                   </select></label
                 >
               </div>
+            </div>
+            <div class="student-filter-row">
+              <label for="subject-filter"
+                ><i class="bi bi-book" aria-hidden="true"></i> Subject</label
+              >
+              <select id="subject-filter" class="form-select">
+                <option value="">All subjects</option>
+              </select>
+              <span class="date-filter-chip" id="date-filter-chip" hidden
+                ><span id="date-filter-label"></span
+                ><button
+                  type="button"
+                  class="text-button"
+                  id="remove-date-filter"
+                  aria-label="Clear date filter"
+                >
+                  <i class="bi bi-x-lg"></i></button
+              ></span>
             </div>
             <div class="task-grid" id="task-grid"></div>
             <div class="empty-state" id="empty-state" hidden>
@@ -367,6 +527,34 @@
             </div>
           </div>
 
+          <label for="task-subject" class="form-label"
+            ><i class="bi bi-book" aria-hidden="true"></i> Subject
+            <span class="muted optional-label">Optional</span></label
+          >
+          <input
+            type="text"
+            id="task-subject"
+            class="form-control"
+            maxlength="60"
+            placeholder="e.g. Database Management Systems"
+            list="subject-suggestions"
+          />
+          <datalist id="subject-suggestions"></datalist>
+          <label for="task-checklist" class="form-label"
+            ><i class="bi bi-list-check" aria-hidden="true"></i> Checklist
+            <span class="muted optional-label">Optional</span></label
+          >
+          <textarea
+            id="task-checklist"
+            class="form-control"
+            rows="3"
+            maxlength="1500"
+            placeholder="One step per line, e.g. Collect notes&#10;Write assignment&#10;Review answers"
+            aria-describedby="checklist-help"
+          ></textarea>
+          <small class="muted checklist-help" id="checklist-help"
+            >Add up to 10 steps, 100 characters per step.</small
+          >
           <p class="form-error" id="form-error" role="alert" hidden></p>
         </div>
 
@@ -439,6 +627,21 @@
         </div>
         <h3 class="task-title"></h3>
         <p class="task-description"></p>
+        <div class="task-subject" hidden>
+          <i class="bi bi-book" aria-hidden="true"></i><span></span>
+        </div>
+        <details class="task-checklist" hidden>
+          <summary>
+            <span
+              ><i class="bi bi-list-check" aria-hidden="true"></i>
+              Checklist</span
+            ><span class="checklist-count"></span>
+          </summary>
+          <div class="progress-track checklist-progress">
+            <div class="progress-fill"></div>
+          </div>
+          <div class="checklist-items"></div>
+        </details>
         <div class="task-meta">
           <span class="task-deadline"></span><span class="status-chip"></span>
         </div>
@@ -448,6 +651,14 @@
             ><span class="toggle-label"></span>
           </button>
           <div class="card-actions">
+            <button
+              type="button"
+              class="icon-button task-focus"
+              title="Focus on task"
+              aria-label="Focus on task"
+            >
+              <i class="bi bi-stopwatch" aria-hidden="true"></i>
+            </button>
             <button
               type="button"
               class="icon-button task-edit"
