@@ -129,15 +129,59 @@ const taskDialog = $("#task-dialog");
 const deleteDialog = $("#delete-dialog");
 const form = $("#task-form");
 
-function notify(message) {
+function notify(message, type = "success", title = "") {
   const toast = $("#toast");
-  toast.textContent = message;
-  toast.hidden = false;
+  const progress = toast.querySelector(".toast-progress");
+
+  const config = {
+    success: {
+      title: "Success",
+      icon: "bi-check-circle-fill",
+    },
+    error: {
+      title: "Something went wrong",
+      icon: "bi-x-circle-fill",
+    },
+    warning: {
+      title: "Attention",
+      icon: "bi-exclamation-triangle-fill",
+    },
+    info: {
+      title: "Information",
+      icon: "bi-info-circle-fill",
+    },
+  };
+
+  const current = config[type] || config.success;
+
+  toast.dataset.type = type;
+
+  $("#toast-title").textContent = title || current.title;
+
+  $("#toast-message").textContent = message;
+
+  $("#toast-icon").className = `bi ${current.icon}`;
+
   clearTimeout(toastTimer);
+
+  toast.hidden = false;
+
+  // Restart progress animation
+  progress.classList.remove("running");
+  void progress.offsetWidth;
+  progress.classList.add("running");
+
   toastTimer = setTimeout(() => {
     toast.hidden = true;
   }, 4000);
 }
+
+// Toast close button
+$("#toast-close").addEventListener("click", () => {
+  clearTimeout(toastTimer);
+  $("#toast").hidden = true;
+});
+
 function persist(message) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));

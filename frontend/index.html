@@ -93,7 +93,6 @@
             </button>
 
             <span class="breadcrumb-label">
-              Workspace <span>/</span>
               <strong id="breadcrumb-view">Dashboard</strong>
             </span>
           </div>
@@ -406,13 +405,29 @@
         </button>
       </div>
     </dialog>
-    <div
-      id="toast"
-      class="task-toast"
-      role="status"
-      aria-live="polite"
-      hidden
-    ></div>
+    <div id="toast" class="task-toast" role="status" aria-live="polite" hidden>
+      <div class="toast-content">
+        <div class="toast-icon">
+          <i id="toast-icon" class="bi bi-check-circle-fill"></i>
+        </div>
+
+        <div class="toast-text">
+          <h4 id="toast-title">Success</h4>
+          <p id="toast-message"></p>
+        </div>
+
+        <button
+          type="button"
+          id="toast-close"
+          class="toast-close"
+          aria-label="Close notification"
+        >
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+
+      <div class="toast-progress"></div>
+    </div>
     <template id="task-template">
       <article class="task-card">
         <div class="task-card-top">
