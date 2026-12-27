@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Taskaro — organize your student tasks, deadlines and progress."
+    />
+    <title>Taskaro — Student Task Manager</title>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    />
+    <link rel="stylesheet" href="assets/css/style.css" />
+    <script src="assets/js/app.js" defer></script>
+  </head>
+  <body>
+    <a href="#main" class="skip-link">Skip to content</a>
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+        <a class="brand" href="#dashboard" data-view="all"
+          ><span class="brand-mark" aria-hidden="true">✓</span>taskaro<span
+            class="brand-dot"
+            >.</span
+          ></a
+        >
+        <div class="workspace-label">WORKSPACE</div>
+        <nav class="nav-links" aria-label="Task views">
+          <button
+            class="nav-item active"
+            type="button"
+            data-view="all"
+            aria-current="page"
+          >
+            <span class="nav-icon" aria-hidden="true">▦</span> Dashboard
+          </button>
+          <button class="nav-item" type="button" data-view="pending">
+            <span class="nav-icon" aria-hidden="true">◷</span> Pending
+          </button>
+          <button class="nav-item" type="button" data-view="in-progress">
+            <span class="nav-icon" aria-hidden="true">◐</span> In progress
+          </button>
+          <button class="nav-item" type="button" data-view="completed">
+            <span class="nav-icon" aria-hidden="true">✓</span> Completed
+          </button>
+        </nav>
+        <section class="sidebar-progress" aria-label="Task completion">
+          <div class="d-flex justify-content-between align-items-center">
+            <span>Task progress</span><strong id="sidebar-percent">0%</strong>
+          </div>
+          <div class="progress-track">
+            <div id="sidebar-progress" class="progress-fill"></div>
+          </div>
+          <small id="sidebar-summary">Start planning your tasks.</small>
+        </section>
+        <div class="profile">
+          <span class="avatar">TG</span>
+          <div>
+            <strong>Tejas Ghule</strong><small>Student workspace</small>
+          </div>
+        </div>
+      </aside>
+      <button
+        class="mobile-overlay"
+        id="mobile-overlay"
+        aria-label="Close navigation"
+        hidden
+      ></button>
+      <div class="main-shell">
+        <header class="topbar">
+          <div class="topbar-left">
+            <button
+              type="button"
+              class="icon-button menu-button"
+              id="menu-button"
+              aria-label="Open navigation"
+              aria-expanded="false"
+              aria-controls="sidebar"
+            >
+              ☰</button
+            ><span class="breadcrumb-label"
+              >Workspace <span>/</span>
+              <strong id="breadcrumb-view">Dashboard</strong></span
+            >
+          </div>
+          <div class="topbar-right">
+            <span id="today-label" class="date-label"></span
+            ><span class="avatar top-avatar">TG</span>
+          </div>
+        </header>
+        <main class="content container-fluid" id="main">
+          <section class="intro">
+            <div>
+              <p class="overline">YOUR STUDENT WORKSPACE</p>
+              <h1>Good to see you, Tejas<span class="brand-dot">.</span></h1>
+              <p class="muted">
+                Make time for what matters. Keep your tasks on track.
+              </p>
+            </div>
+            <button
+              type="button"
+              class="btn btn-primary primary-button"
+              id="new-task"
+            >
+              <span aria-hidden="true">＋</span> New task
+            </button>
+          </section>
+          <section class="stats-grid" aria-label="Dashboard statistics">
+            <article class="stat-card">
+              <div class="stat-top">
+                <span>Total tasks</span
+                ><span class="stat-icon" aria-hidden="true">▤</span>
+              </div>
+              <strong id="total-count">0</strong><small>All your tasks</small>
+            </article>
+            <article class="stat-card">
+              <div class="stat-top">
+                <span>Pending</span
+                ><span class="stat-icon amber" aria-hidden="true">◷</span>
+              </div>
+              <strong id="pending-count">0</strong><small>Ready to start</small>
+            </article>
+            <article class="stat-card">
+              <div class="stat-top">
+                <span>In progress</span
+                ><span class="stat-icon blue" aria-hidden="true">◐</span>
+              </div>
+              <strong id="progress-count">0</strong
+              ><small>Currently working on</small>
+            </article>
+            <article class="stat-card">
+              <div class="stat-top">
+                <span>Completed</span
+                ><span class="stat-icon green" aria-hidden="true">✓</span>
+              </div>
+              <strong id="completed-count">0</strong
+              ><small>Successfully finished</small>
+            </article>
+          </section>
+          <section class="progress-panel" aria-labelledby="progress-heading">
+            <div class="progress-copy">
+              <h2 id="progress-heading">Your progress</h2>
+              <p id="progress-summary">Start checking off tasks.</p>
+            </div>
+            <div class="progress-detail">
+              <div class="progress-label">
+                <span>Completion rate</span
+                ><strong id="completion-percent">0%</strong>
+              </div>
+              <div
+                id="main-progress-track"
+                class="progress-track"
+                role="progressbar"
+                aria-label="Task completion"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow="0"
+              >
+                <div class="progress-fill" id="main-progress"></div>
+              </div>
+            </div>
+          </section>
+          <section class="tasks-section" aria-labelledby="tasks-heading">
+            <div class="section-heading">
+              <div>
+                <h2 id="tasks-heading">My tasks</h2>
+                <p id="tasks-summary" class="muted" aria-live="polite"></p>
+              </div>
+            </div>
+            <div class="toolbar">
+              <div class="filters" role="group" aria-label="Filter tasks">
+                <button
+                  class="filter active"
+                  data-view="all"
+                  aria-pressed="true"
+                >
+                  All tasks</button
+                ><button
+                  class="filter"
+                  data-view="pending"
+                  aria-pressed="false"
+                >
+                  Pending</button
+                ><button
+                  class="filter"
+                  data-view="in-progress"
+                  aria-pressed="false"
+                >
+                  In progress</button
+                ><button
+                  class="filter"
+                  data-view="completed"
+                  aria-pressed="false"
+                >
+                  Completed
+                </button>
+              </div>
+              <div class="tools">
+                <label class="search-box"
+                  ><span class="search-symbol" aria-hidden="true">⌕</span
+                  ><input
+                    id="search"
+                    class="form-control"
+                    type="search"
+                    placeholder="Search tasks..."
+                    aria-label="Search tasks" /></label
+                ><label class="sort-box"
+                  ><span class="visually-hidden">Sort tasks</span
+                  ><select id="sort" class="form-select">
+                    <option value="deadline">Due date</option>
+                    <option value="newest">Newest</option>
+                    <option value="priority">Priority</option>
+                  </select></label
+                >
+              </div>
+            </div>
+            <div class="task-grid" id="task-grid"></div>
+            <div class="empty-state" id="empty-state" hidden>
+              <span aria-hidden="true">✓</span>
+              <h3>No tasks found</h3>
+              <p>Try changing your filters or create a new task.</p>
+              <button
+                type="button"
+                class="btn btn-primary primary-button"
+                id="empty-new-task"
+              >
+                ＋ New task
+              </button>
+            </div>
+          </section>
+          <footer>Taskaro · Your space to get things done.</footer>
+        </main>
+      </div>
+    </div>
+    <dialog id="task-dialog" class="task-dialog" aria-labelledby="dialog-title">
+      <form id="task-form">
+        <div class="dialog-header">
+          <div>
+            <h2 id="dialog-title">Create a task</h2>
+            <p class="muted">Add the details to organize your work.</p>
+          </div>
+          <button
+            type="button"
+            class="icon-button"
+            id="close-dialog"
+            aria-label="Close"
+          >
+            ×
+          </button>
+        </div>
+        <div class="dialog-body">
+          <input type="hidden" id="task-id" />
+          <label for="task-title" class="form-label"
+            >Task title <span class="required">*</span></label
+          ><input
+            id="task-title"
+            class="form-control"
+            required
+            maxlength="100"
+            placeholder="e.g. Complete DBMS assignment"
+          />
+          <label for="task-description" class="form-label">Description</label
+          ><textarea
+            id="task-description"
+            class="form-control"
+            rows="3"
+            maxlength="500"
+            placeholder="What do you need to do?"
+          ></textarea>
+          <div class="form-grid">
+            <div>
+              <label for="task-category" class="form-label">Category</label
+              ><select id="task-category" class="form-select">
+                <option>Academic</option>
+                <option>Project</option>
+                <option>Study</option>
+                <option>Personal</option>
+              </select>
+            </div>
+            <div>
+              <label for="task-deadline" class="form-label"
+                >Deadline <span class="required">*</span></label
+              ><input
+                id="task-deadline"
+                class="form-control"
+                type="date"
+                required
+              />
+            </div>
+          </div>
+          <div class="form-grid">
+            <div>
+              <label for="task-priority" class="form-label">Priority</label
+              ><select id="task-priority" class="form-select">
+                <option>Medium</option>
+                <option>High</option>
+                <option>Low</option>
+              </select>
+            </div>
+            <div>
+              <label for="task-status" class="form-label">Status</label
+              ><select id="task-status" class="form-select">
+                <option value="pending">Pending</option>
+                <option value="in-progress">In progress</option>
+                <option value="completed">Completed</option>
+              </select>
+            </div>
+          </div>
+          <p class="form-error" id="form-error" role="alert" hidden></p>
+        </div>
+        <div class="dialog-footer">
+          <button type="button" class="btn secondary-button" id="cancel-dialog">
+            Cancel</button
+          ><button
+            type="submit"
+            class="btn btn-primary primary-button"
+            id="submit-task"
+          >
+            Create task
+          </button>
+        </div>
+      </form>
+    </dialog>
+    <dialog
+      id="delete-dialog"
+      class="task-dialog delete-dialog"
+      aria-labelledby="delete-title"
+    >
+      <div class="dialog-header">
+        <div>
+          <h2 id="delete-title">Delete task?</h2>
+          <p class="muted">This action cannot be undone.</p>
+        </div>
+      </div>
+      <div class="dialog-footer">
+        <button type="button" class="btn secondary-button" id="cancel-delete">
+          Cancel</button
+        ><button type="button" class="btn danger-button" id="confirm-delete">
+          Delete task
+        </button>
+      </div>
+    </dialog>
+    <div
+      id="toast"
+      class="task-toast"
+      role="status"
+      aria-live="polite"
+      hidden
+    ></div>
+    <template id="task-template">
+      <article class="task-card">
+        <div class="task-card-top">
+          <span class="category-chip"></span
+          ><span class="priority-chip"
+            ><span class="priority-dot"></span
+            ><span class="priority-text"></span
+          ></span>
+        </div>
+        <h3 class="task-title"></h3>
+        <p class="task-description"></p>
+        <div class="task-meta">
+          <span class="task-deadline"></span><span class="status-chip"></span>
+        </div>
+        <div class="task-actions">
+          <button type="button" class="task-toggle">
+            <span class="checkbox-shape" aria-hidden="true"></span
+            ><span class="toggle-label"></span>
+          </button>
+          <div class="card-actions">
+            <button
+              type="button"
+              class="icon-button task-edit"
+              title="Edit task"
+              aria-label="Edit task"
+            >
+              ✎</button
+            ><button
+              type="button"
+              class="icon-button task-delete"
+              title="Delete task"
+              aria-label="Delete task"
+            >
+              ×
+            </button>
+          </div>
+        </div>
+      </article>
+    </template>
+  </body>
+</html>
