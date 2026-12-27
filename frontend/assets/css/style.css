@@ -724,35 +724,53 @@ h2 {
 .task-toggle {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
+  border: none;
   background: transparent;
-  border: 0;
-  font-size: 11px;
-  color: #52525b;
-  padding: 4px 0;
-  text-align: left;
+  padding: 6px 0;
+  color: #71717a;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.2s ease;
 }
 
 .checkbox-shape {
-  width: 16px;
-  height: 16px;
-  flex-shrink: 0;
-  border: 1.5px solid #b6b6bd;
-  border-radius: 4px;
   display: grid;
   place-items: center;
-  font-size: 12px;
-  font-weight: 700;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  border: 1.5px solid #a1a1aa;
+  border-radius: 50%;
+  transition: all 0.2s ease;
+}
+
+.task-toggle:hover {
+  color: #059669;
+}
+
+.task-toggle:hover .checkbox-shape {
+  border-color: #059669;
+  background: #ecfdf5;
+}
+
+/* Completed state */
+.task-toggle[aria-pressed="true"] {
+  color: #059669;
 }
 
 .task-toggle[aria-pressed="true"] .checkbox-shape {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: white;
+  background: #10b981;
+  border-color: #10b981;
+  color: #ffffff;
 }
 
 .task-toggle[aria-pressed="true"] .checkbox-shape::after {
   content: "✓";
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
 }
 
 .icon-button {
@@ -776,6 +794,24 @@ h2 {
 .task-delete:hover {
   background: #fef0f0;
   color: #a72c2c;
+}
+
+.task-edit i {
+  font-size: 16px;
+}
+
+.task-edit:hover {
+  background: #e4e4e7;
+  color: #18181b;
+}
+
+.task-delete i {
+  font-size: 16px;
+}
+
+.task-delete:hover {
+  background: #fee2e2;
+  color: #dc2626;
 }
 
 .empty-state {
