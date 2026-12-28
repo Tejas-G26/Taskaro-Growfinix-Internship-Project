@@ -485,6 +485,14 @@ h2 {
 
 .section-heading {
   margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+[hidden] {
+    display: none !important;
 }
 
 .section-heading .muted {

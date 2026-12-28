@@ -436,8 +436,36 @@ function render() {
   renderFocusOptions();
   renderTasks();
 }
+
+function updateDashboardVisibility(view) {
+
+    const isDashboard = view === "all";
+
+    const dashboardSections = [
+        ".intro",
+        ".stats-grid",
+        ".progress-panel",
+        ".student-tools",
+        ".sidebar-progress"
+    ];
+
+    dashboardSections.forEach(selector => {
+        document.querySelector(selector).hidden = !isDashboard;
+    });
+
+    // Keep New Task button accessible in every view
+    const newTaskButton = $("#new-task");
+
+    if (isDashboard) {
+        $(".intro").appendChild(newTaskButton);
+    } else {
+        $(".section-heading").appendChild(newTaskButton);
+    }
+}
+
 function setView(view) {
   activeView = view;
+  updateDashboardVisibility(view);
   if (view === "completed") activeDateFilter = "";
   renderPlanner();
   document.querySelectorAll(".nav-item, .filter").forEach((button) => {
