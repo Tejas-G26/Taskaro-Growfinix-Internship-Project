@@ -91,7 +91,7 @@ p {
   padding: 32px 20px 20px;
   background: #fff;
   border-right: 1px solid var(--border);
-  z-index: 5;
+  z-index: 110;
 }
 
 .brand {
@@ -199,9 +199,13 @@ p {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-top: 20px;
+  margin-top: auto;
   padding: 16px 2px 0;
   border-top: 1px solid var(--border);
+}
+
+.sidebar-progress:not([hidden])+.profile {
+  margin-top: 20px;
 }
 
 .profile strong,
@@ -236,6 +240,10 @@ p {
 }
 
 .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+
   height: 68px;
   display: flex;
   justify-content: space-between;
@@ -481,6 +489,7 @@ h2 {
 
 .tasks-section {
   margin-top: 34px;
+  scroll-margin-top: 88px;
 }
 
 .section-heading {
@@ -492,7 +501,7 @@ h2 {
 }
 
 [hidden] {
-    display: none !important;
+  display: none !important;
 }
 
 .section-heading .muted {
@@ -1537,7 +1546,7 @@ footer {
     display: block !important;
     position: fixed;
     inset: 0;
-    z-index: 4;
+    z-index: 105;
     border: 0;
     background: #18181b70;
   }
@@ -1611,7 +1620,7 @@ footer {
 
   .tasks-section {
     margin-top: 25px;
-    scroll-margin-top: 20px;
+    scroll-margin-top: 78px;
   }
 
   .filters {
@@ -2073,5 +2082,21 @@ footer {
 
   .task-focus {
     min-width: 30px;
+  }
+}
+
+/* Reduce spacing on individual task views */
+
+.intro[hidden]~.tasks-section {
+  margin-top: 0;
+}
+
+.content:has(.intro[hidden]) {
+  padding-top: 16px;
+}
+
+@media (max-width: 620px) {
+  .content:has(.intro[hidden]) {
+    padding-top: 12px;
   }
 }
